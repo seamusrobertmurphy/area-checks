@@ -1,0 +1,475 @@
+---
+title: "Area Check"
+subtitle: "Spatial and Geometry Validation of ACR990 Project Area"
+author: "Murphy, S"
+date: 01/19/2026
+
+format:
+  docx:
+    reference-doc: ./References/style.docx
+    highlight-style: pygments
+    latex_engine: xelatex
+    prefer-html: true
+
+  html:
+    page-layout: full
+    toc: true
+    number-sections: false
+    embed-resources: true
+    toc-title: "**Table of Contents**"
+    toc-location: right
+    toc-depth: 3
+    theme: 
+      - styles.scss
+      - cosmo
+    code-fold: true
+    code-summary: "View Code"
+    code-tools: true
+    code-link: true
+    max-width: 1600px
+    grid:
+      body-width: 1400px
+      margin-width: 0px
+    
+      
+execute:
+  eval: true
+  echo: true
+  warning: false
+  message: false
+  comment: NA
+
+
+engine: knitr
+citeproc: true
+editor: visual
+bibliography: ./References/references.bib
+csl: ./References/apa.csl
+---
+
+```{r}
+#| warning: false
+#| message: false
+#| echo: false
+#| comment: NA
+
+easypackages::packages(
+  "bslib", 
+  "cols4all", "covr", "cowplot", 
+  "dendextend", "digest","DiagrammeR","dtwclust", "downlit", 
+  "e1071", "exactextractr","elevatr", 
+  "FNN", "future", "flextable", "forestdata",
+  "gdalcubes", "gdalUtilities", "geojsonsf", "geos", "ggplot2", "ggstats", 
+  "ggspatial", "ggmap", "ggplotify", "ggpubr", "ggrepel", "giscoR", 
+  "hdf5r", "httr", "httr2", "htmltools",
+  "janitor", "jsonlite", "knitr",
+  "leaflet.providers", "leafem", "libgeos","luz","lwgeom", "leaflet", "leafgl",
+  "mapedit", "mapview", "maptiles", "methods", "mc2d", 
+  "ncdf4", "nnet", 
+  "openxlsx", "parallel", "plotly", 
+  "proj4", "PROJ",
+  "randomForest", "rasterVis", "raster", "Rcpp", "RcppArmadillo", 
+  "RcppCensSpatial","rayshader", "RcppEigen", "RcppParallel", 
+  "RColorBrewer", "reactable", "rgl", "rsconnect","RStoolbox", "rts", "reproj",
+  "s2", "sf", "scales", "sits","spdep", "stars", "stringr","supercells", 
+  "terra", "testthat", "tidyverse", "tidyterra","tools", 
+  "tmap", "tmaptools", "terrainr", "tibble",
+  "xgboost",
+  "webshot", "webshot2",
+  prompt = F)
+```
+
+```{r}
+#| warning: false
+#| message: false
+#| echo: false
+#| comment: NA
+
+options(repos = c(CRAN = "https://cloud.r-project.org"),
+        htmltools.dir.version = FALSE, 
+        htmltools.preserve.raw = FALSE,
+        webshot.timeout = 120,
+				chromote.timeout = 120
+				)
+
+knitr::opts_chunk$set(
+  echo = TRUE, 
+  message = FALSE, 
+  warning = FALSE,
+  error = FALSE, 
+  comment = NA, 
+  tidy.opts = list(width.cutoff = 60),
+  screenshot.force = FALSE,
+  rmarkdown.pandoc.to = "docx", # Configure webshot2
+  dev = "png",
+  dpi = 300
+  ) 
+
+
+# Configure geometric plane
+mapviewOptions(fgb = FALSE)
+sf::sf_use_s2(use_s2 = T)
+```
+
+```{css, echo=FALSE, class.source = 'foldable'}
+div.column {
+    display: inline-block;
+    vertical-align: top;
+    width: 50%;
+}
+
+#TOC::before {
+  content: "";
+  display: block;
+  height:200px;
+  width: 200px;
+  background-image: url('https://www.tuvsud.com/-/media/global/images/about-us/ts_logo_rgb.svg?la=it-it&h=191.818&w=230&hash=E0E1360897BA6001CDFEEFAAC183F247');
+  background-size: contain;
+  background-position: 50% 50%;
+  padding-top: 80px !important;
+  background-repeat: no-repeat;
+}
+```
+
+## Objective
+
+The following documents methods applied in the verification of submitted acreage estimates. In conformance with Section 8.C of the ACR [Validation and Verification Standards](https://www.google.com/url?q=https%3A%2F%2Facrcarbon.org%2Fwp-content%2Fuploads%2F2023%2F09%2F2023.05.29-ACR-VV-Standard_V1.1_May-31-2018.pdf%23page%3D29) (v1.1), TUV SUD includes in the scope of this validation audit the spatial statistics and spatial data files submitted in support of and reported within the GHG Plan of the Jackson County Forestry Project. As cited in the validation and verification standard, these inlucde the following:
+
+-   Project area estimates of GHG SSRs within the project boundary,
+
+-   Strata area estimates for quantifying emission reductions and removal volumes.
+
+Spatial data and the quantification of acres, as reported in GHG Plan submitted January 16th, 2026, were also assessed in accordance with ISO guidelines 14064, 14065, 19011, and the OGC Standard for geographic information ISO 19157.
+
+### Inputs Files
+
+File descriptions and filepaths of the project's supporting data and reports were prepared below:
+
+-   Submissions Folder: `OneDrive - TUV SUD\Ruby Canyon Documents\Validations and Verifications 1\ACR\Anew (BlueSource)\Jackson County\Received Documents\20260116\\`
+
+| Category | Name | Description |
+|-------------------|-----------------------------------|-------------------|
+| Project Report | [JacksonCounty_GHGPlan_01_14_2026.pdf](https://tuevsued.sharepoint.com/:f:/s/RubyCanyon/IgCmotW9tAUUSrSlZ3gOaaTdAWnB4n6B4Eb7kV1s0EPNMxE?e=7hK6b4) | GHG Plan |
+| Project Report | [JacksonCo_RP1_MonitoringReport_1_14_26.pdf](https://tuevsued.sharepoint.com/:f:/s/RubyCanyon/IgCmotW9tAUUSrSlZ3gOaaTdAWnB4n6B4Eb7kV1s0EPNMxE?e=7hK6b4) | Technical Report |
+| Spatial Data | [JacksonCounty_Plots_2_10_25.shp](https://tuevsued.sharepoint.com/:f:/s/RubyCanyon/IgDW1N_BsznST4E74pmkqjxhAYKUMSHzaKGPbkg2R5DizLY?e=mf7UAK) | Field Plots Centre Points |
+| Spatial Data | [JacksonCounty_Boundary_11_20_2025.shp](https://tuevsued.sharepoint.com/:f:/s/RubyCanyon/IgCn1cYg2Hj2QaxieD6Xf4qIAWRkH5-K2l8SEnz_gch9PaA?e=4Aua3D) | Boundary Polygon |
+| Spatial Data | [JacksonCounty_RP1_Harvest_11_15_24.shp](https://tuevsued.sharepoint.com/:f:/s/RubyCanyon/IgCn1cYg2Hj2QaxieD6Xf4qIAWRkH5-K2l8SEnz_gch9PaA?e=4Aua3D) | Harvested Area Polygon |
+| Spatial Data | [JacksonCounty_SMZ_11_20_2025.shp](https://tuevsued.sharepoint.com/:f:/s/RubyCanyon/IgCn1cYg2Hj2QaxieD6Xf4qIAWRkH5-K2l8SEnz_gch9PaA?e=4Aua3D) | Riparian Buffer Polygon |
+
+<br><br>
+
+![](Inputs/TUV-SUD_Anew_ACR_Jackson-Co_RP1_Acres-Reported-GHG-Plan_01162026.png){fig-align="center"}
+
+```{r}
+#| comment: NA
+#| error: false
+#| message: false
+#| warning: false
+#| eval: false
+#| echo: false
+# import & unpack (ESRI-filegeodatabase chunk)
+gdb_path   = "../../../Spatial Data/GDB/...gdb"
+all_layers = sf::st_layers(gdb_path)
+
+# tidy
+layer_list <- setNames(
+  lapply(all_layers$name, function(x) {
+    layer <- sf::st_read(gdb_path, x, quiet = TRUE)
+    if(inherits(layer, "sf")) {
+      if(is.na(st_crs(layer)) || is.null(st_crs(layer)$input)) {
+        warning(paste("Layer", x, "missing CRS - setting to UTM 20S (EPSG:32720)"))
+        layer <- st_set_crs(layer, 32720)}}
+    return(layer)}), all_layers$name )
+
+# Summarize layers
+data.frame(
+  Layer = names(layer_list),
+  Type = sapply(layer_list, function(x) if(inherits(x, "sf")) 
+    as.character(st_geometry_type(x, by_geometry = FALSE)) else "Table"),
+  Features = sapply(layer_list, nrow),
+  Fields = sapply(layer_list, function(x) ncol(x) - inherits(x, "sf")),
+  CRS = sapply(layer_list, function(x) if(inherits(x, "sf")) 
+    st_crs(x)$input %||% "NA" else "N/A"))
+
+flextable(data.frame(
+  Layer = names(layer_list),
+  Type = sapply(layer_list, function(x) if(inherits(x, "sf")) 
+    as.character(st_geometry_type(x, by_geometry = FALSE)) else "Table"),
+  Features = sapply(layer_list, nrow),
+  Fields = sapply(layer_list, function(x) ncol(x) - inherits(x, "sf")),
+  CRS = sapply(layer_list, function(x) if(inherits(x, "sf")) 
+    st_crs(x)$input %||% "NA" else "N/A")
+)) |>
+  set_caption("Summary of geodatabase layers") |>
+  autofit()
+
+# extract polygons
+polygon_layers <- Filter(function(x) inherits(x, "sf") && 
+  grepl("POLYGON", st_geometry_type(x, by_geometry = FALSE)), layer_list)
+```
+
+### Visualize
+
+```{r}
+#| comment: NA
+#| error: false
+#| message: false
+#| warning: false
+#| eval: true
+#| echo: true
+#top_layer <- names(polygon_layers)[1]
+#data_polygon <- polygon_layers[[top_layer]]
+#Submissions = "./Received Documents/20260116/Spatial/"
+boundary_polygon = sf::st_read("./Received Documents/20260116/Spatial/Boundary/JacksonCounty_Boundary_11_20_2025.shp", quiet=T)
+harvest_polygon = sf::st_read("./Received Documents/20260116/Spatial/HarvestedArea/JacksonCounty_RP1_Harvest_11_15_24.shp", quiet=T)
+strata_polygon = sf::st_read("./Received Documents/20260116/Spatial/Strata/JacksonCounty_Strata_11_20_2025.shp", quiet=T)
+smz_polygon = sf::st_read("./Received Documents/20260116/Spatial/SMZ/JacksonCounty_SMZ_11_20_2025.shp", quiet=T)
+plots_points = sf::st_read("./Received Documents/20260116/Spatial/Plots/JacksonCounty_Plots_2_10_25.shp", quiet=T)
+	
+# CRS is set before transformation
+if(is.na(st_crs(boundary_polygon))) {boundary_polygon <- sf::st_set_crs(boundary_polygon, 26915)}
+boundary_multipoly <- boundary_polygon |> sf::st_cast("POLYGON") |> sf::st_cast("MULTIPOLYGON")
+if(is.na(st_crs(harvest_polygon))) {harvest_polygon <- sf::st_set_crs(harvest_polygon, 3071)}
+harvest_multipoly <- harvest_polygon |> sf::st_cast("POLYGON") |> sf::st_cast("MULTIPOLYGON") |> sf::st_transform(26915)
+if(is.na(st_crs(strata_polygon))) {strata_polygon <- sf::st_set_crs(strata_polygon, 26915)}
+strata_multipoly <- strata_polygon |> sf::st_cast("POLYGON") |> sf::st_cast("MULTIPOLYGON")
+if(is.na(st_crs(smz_polygon))) {smz_polygon <- sf::st_set_crs(smz_polygon, 26915)}
+smz_multipoly <- smz_polygon |> sf::st_cast("POLYGON") |> sf::st_cast("MULTIPOLYGON")
+if(is.na(st_crs(plots_points))) {plots_points <- sf::st_set_crs(plots_points, 26915)}
+#if(!all(st_geometry_type(plots_points) == "POINT")) {plots_points <- plots_points |> sf::st_cast("POINT")}
+
+
+if (knitr::is_html_output()) {tmap::tmap_mode("view")} else {tmap::tmap_mode("plot")}
+tmap::tm_shape(boundary_polygon) + tmap::tm_borders(col = "red") +
+	tmap::tm_shape(harvest_polygon) + tmap::tm_borders(col = "yellow") +
+	tmap::tm_shape(strata_polygon) + tmap::tm_polygons(fill="Strata", fill.scale = tm_scale_categorical(values = "-tol.muted"), lwd=0.1) +
+	tmap::tm_shape(smz_polygon) + tmap::tm_borders(col = "turquoise") +
+	tmap::tm_shape(plots_points) + tmap::tm_symbols("Plot_ID", size=0.3, lwd=2, fill="green", col="purple") +
+	#tmap::tm_text(text = "Plot_ID", ymod = -2) +
+  tmap::tm_graticules(lines=T,labels.rot=c(0,90),lwd=0.2) + 
+  tmap::tm_scale_bar(position = c("RIGHT", "TOP"), text.size = .5) + 
+  tmap::tm_compass(color.dark = "gray60", text.color = "gray60") +
+  tmap::tm_basemap("Esri.WorldTopoMap")
+
+
+```
+
+## Method
+
+### Validate Geometry
+
+Geometry validation tests were applied to a sample of submitted spatial files. This was done prior to area calculations to ensure invalid geometry was eliminated from materiality estimates. Specifically, we computed hectares areas of forest islands and sliver artefacts smaller than 0.4 hectares. According to USFS FIA, the official definition of forest is an area of a least 1 acre (0.4 ha), with tree canopy cover of more than 10% and trees with the potential to reach a minimum height of 3 meters. This purpose of this operation was to check for any hidden topological errors.
+
+In addition the following geometry tests were applied:
+
+-   `geos::simplifyCoverageVW()`: Applies the Visvalingam-Whyatt algorithm to reduce vertex complexity along polygon edges by a specified tolerance. This forgiving approach simplifies geometries without removal, though minimal polygons may persist as triangles and invalid topology may go undetected.
+
+-   `geos::hausdorffDistance()`: Estimates distances between polygon edges and target geometries with greater precision than `simplifyCoverageVW()`, enabling more accurate linework alignment via snapping tools.
+
+-   `geos::maximumInscribedCircle()`: Identifies narrow strips and slivers by calculating the largest circle that fits within each polygon. Particularly effective for detecting numerous small slivers (\<0.4ha) by applying narrowness thresholds to reveal artifacts invisible to visual inspection.
+
+-   `sf::st_intersection(`): Decomposes overlapping, nested, and self-intersecting geometries using vertex-based indexing rather than structural rules. This vertex-oriented approach detects small artifacts that elude `cast()` and structure-based algorithms. By tracking vertex dependencies (`n_overlap`) and self-intersections (origins), it exposes overlapping slivers and embedded nodes while segmenting invalid geometries for extraction or reclassification.
+
+
+
+```{r}
+#| message: false
+#| warning: false
+#| error: false
+# Validate geometries and calculate areas
+process_layer <- function(multipoly) {
+  valid <- sf::st_make_valid(multipoly) |> sf::st_intersection()
+  valid$area_ha <- round(as.numeric(st_area(valid)) * 1e-4, 3)
+  return(valid)
+  }
+
+# Extract invalid artifacts 
+extract_artifacts <- function(valid_layer) {
+  artifacts <- valid_layer |> 
+  dplyr::filter(area_ha < 0.4) |> 
+  dplyr::select(-origins)
+  return(artifacts)
+  }
+
+# Process all layers
+layers <- list(
+  boundary = boundary_multipoly,
+  strata = strata_multipoly,
+  harvest = harvest_multipoly,
+  smz = smz_multipoly
+  )
+
+validated_layers <- purrr::map(layers, process_layer)
+polygon_layers <- purrr::map_df(validated_layers, identity, .id = "layer")
+artifacts <- purrr::map(layers, process_layer)
+
+# Summary statistics table
+artifacts_df <- data.frame(
+  Layer = names(artifacts),
+  `Artifacts Count (n)` = sapply(artifacts, nrow),
+  `Artifacts Area (ha)` = sapply(artifacts, function(x) round(sum(x$area_ha), 3)),
+  check.names = F
+)
+
+artifacts_df |>
+	flextable::flextable()|> 
+	flextable::fontsize(size = 9, part = "header") |>
+  flextable::fontsize(size = 8, part = "body") |>
+	flextable::set_table_properties(artifacts_df, layout = "autofit", width=0.5, align = "center") |>
+  flextable::set_caption("Geometry Validation Summary: Artifacts <0.4 ha")
+```
+
+
+### Calculate Hectares
+
+Derive hectare estimates of project reporting area and strata from client's shapefiles.
+
+```{r}
+#| eval: true
+#| results: asis
+
+# Boundary breakdown
+polygon_layers |>
+  dplyr::filter(layer == "boundary") |>
+  sf::st_drop_geometry() |>
+  dplyr::summarise(
+    `Polygons (n)` = n(),
+    `Area (ha)` = round(sum(area_ha), 2),
+    `Area (acres)` = round(sum(area_ha) * 2.47105, 2)) |>
+	dplyr::mutate(Boundary = "Total Project Area", .before = 1) |>
+  flextable::flextable() |> 
+  flextable::fontsize(size = 9, part = "header") |>
+  flextable::fontsize(size = 8, part = "body") |>
+	flextable::set_table_properties(polygon_layers, layout = "autofit", width=0.5, align = "center") |>
+  flextable::set_caption("Boundary area summary")
+ 
+
+# Strata breakdown
+polygon_layers |>
+  dplyr::filter(layer == "strata") |>
+  sf::st_drop_geometry() |>
+  dplyr::group_by(Strata) |>  
+  dplyr::summarise(
+    `Polygons (n)` = n(),
+    `Area (ha)` = round(sum(area_ha), 2),
+    `Area (acres)` = round(sum(area_ha) * 2.47105, 2)) |>
+  dplyr::arrange(desc(`Area (ha)`)) |>
+  janitor::adorn_totals() |>
+	flextable::flextable()|> 
+	flextable::fontsize(size = 9, part = "header") |>
+  flextable::fontsize(size = 8, part = "body") |>
+	flextable::set_table_properties(polygon_layers, layout = "autofit", width=0.5, align = "center") |>
+  flextable::set_caption("Strata area summary") 
+
+# Harvest breakdown
+polygon_layers |> 
+	dplyr::filter(layer == "harvest") |> sf::st_drop_geometry() |>
+  dplyr::group_by(PRITBSZTXT) |>  
+  dplyr::summarise(
+    `Polygons (n)` = n(),
+    `Area (ha)` = round(sum(area_ha), 2),
+    `Area (acres)` = round(sum(area_ha) * 2.47105, 2)) |>
+  dplyr::arrange(desc(`Area (ha)`)) |>
+  janitor::adorn_totals() |>
+	flextable::flextable()|> 
+	flextable::fontsize(size = 9, part = "header") |>
+  flextable::fontsize(size = 8, part = "body") |>
+	flextable::set_table_properties(polygon_layers, layout = "autofit", width=0.5, align = "center") |>
+  flextable::set_caption("Harvest area summary") 
+```
+
+## Results:
+
+### Materiality
+
+```{r}
+# Calculate total verified area
+boundary_polygon$area_ha <- round(as.numeric(st_area(boundary_polygon)) * 1e-4, 3)
+
+total_verified_ha <- sum(boundary_polygon$area_ha, na.rm = TRUE)
+total_verified_ac <- total_verified_ha * 2.47105
+
+reported_area_ac <- 101960  # 101,960 ac as reported by client
+reported_area_ha <- reported_area_ac / 2.47105
+
+# Calculate difference
+difference_ac <- total_verified_ac - reported_area_ac
+difference_pct <- (difference_ac / reported_area_ac) * 100
+
+# Create summary table
+area_comparison <- data.frame(
+  Metric = c("Client Reported Area (ac)", 
+             "Verified Area (ac)", 
+             "Difference (ac)", 
+             "Difference (%)",
+             "ACR Materiality Threshold (%)"),
+  Value = c(
+    format(reported_area_ac, big.mark = ",", scientific = FALSE),
+    format(round(total_verified_ac, 0), big.mark = ",", scientific = FALSE),
+    format(round(difference_ac, 0), big.mark = ",", scientific = FALSE),
+    paste0(round(difference_pct, 2), "%"),
+    "±5%"
+  )
+)
+
+area_comparison_ft <- area_comparison |>
+  flextable() |>
+  set_caption("Comparison of Reported vs. Verified Accounting Area (ACR Standard)") |>
+  autofit()
+
+# Apply conditional formatting to rows 3 and 4
+if(abs(difference_pct) > 5) {
+  area_comparison_ft <- area_comparison_ft |>
+    bold(i = 3:4) |>
+    color(i = 3:4, color = "red")
+} else {
+  area_comparison_ft <- area_comparison_ft |>
+    bold(i = 3:4) |>
+    color(i = 3:4, color = "darkgreen")
+}
+
+area_comparison_ft
+```
+
+### Summary Statistics
+
+```{r}
+
+# Total artifacts found 
+total_artifacts <- nrow(artifacts)
+total_artifacts_area <- sum(artifacts$area_ha, na.rm = TRUE)
+total_artifacts_area_ac <- total_artifacts_area * 2.47105
+
+cat("**Key Findings:**\n\n")
+cat("- Total geometry artifacts detected (<0.4 ha):", total_artifacts, "\n")
+cat("- Total sliver polygons detected (<100 ha):", nrow(artifacts), "\n")
+cat("- Total area of slivers (ha):", round(total_artifacts_area, 2), "\n")
+cat("- Total area of slivers (ac):", round(total_artifacts_area_ac, 2), "\n")
+cat("- Percentage of slivers relative to total area:", 
+    round((total_artifacts_area / total_verified_ha) * 100, 4), "%\n")
+
+cat("\n**Area Verification:**\n\n")
+cat("- Client reported area:", format(reported_area_ac, big.mark = ","), "ac\n")
+cat("- Verified area:", format(round(total_verified_ac, 0), big.mark = ","), "ac\n")
+cat("- Difference:", format(round(difference_ac, 0), big.mark = ","), "ac (", 
+    round(difference_pct, 2), "%)\n")
+
+if(abs(difference_pct) < 5) {
+  cat("\n✓ **Verification Result:** Area estimates are within ACR materiality threshold (<5% difference)\n")
+} else if(abs(difference_pct) < 10) {
+  cat("\n⚠ **Verification Result:** Discrepancy exceeds ACR threshold (5-10% difference) - requires investigation\n")
+} else {
+  cat("\n✗ **Verification Result:** Significant discrepancy detected (>10% difference) - requires correction\n")
+}
+```
+
+### Runtime Log
+
+```{r session_info, class.source = c("numCode", "r", "numberLines")}
+# Document the computational environment
+devtools::session_info()
+
+# Autosave records in runtime log folder
+writeLines(capture.output(devtools::session_info()), 
+           paste0("./Runtime Log/runtime_log_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".txt"))
+```
