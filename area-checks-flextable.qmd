@@ -148,7 +148,7 @@ File descriptions and filepaths of the project's supporting data and reports wer
 -   Submissions Folder: `OneDrive - TUV SUD\Ruby Canyon Documents\Validations and Verifications 1\ACR\Anew (BlueSource)\Jackson County\Received Documents\20260116\\`
 
 | Category | Name | Description |
-|-------------------|-----------------------------------|-------------------|
+|----|----|----|
 | Project Report | [JacksonCounty_GHGPlan_01_14_2026.pdf](https://tuevsued.sharepoint.com/:f:/s/RubyCanyon/IgCmotW9tAUUSrSlZ3gOaaTdAWnB4n6B4Eb7kV1s0EPNMxE?e=7hK6b4) | GHG Plan |
 | Project Report | [JacksonCo_RP1_MonitoringReport_1_14_26.pdf](https://tuevsued.sharepoint.com/:f:/s/RubyCanyon/IgCmotW9tAUUSrSlZ3gOaaTdAWnB4n6B4Eb7kV1s0EPNMxE?e=7hK6b4) | Technical Report |
 | Spatial Data | [JacksonCounty_Plots_2_10_25.shp](https://tuevsued.sharepoint.com/:f:/s/RubyCanyon/IgDW1N_BsznST4E74pmkqjxhAYKUMSHzaKGPbkg2R5DizLY?e=mf7UAK) | Field Plots Centre Points |
@@ -270,8 +270,6 @@ In addition the following geometry tests were applied:
 
 -   `sf::st_intersection(`): Decomposes overlapping, nested, and self-intersecting geometries using vertex-based indexing rather than structural rules. This vertex-oriented approach detects small artifacts that elude `cast()` and structure-based algorithms. By tracking vertex dependencies (`n_overlap`) and self-intersections (origins), it exposes overlapping slivers and embedded nodes while segmenting invalid geometries for extraction or reclassification.
 
-
-
 ```{r}
 #| message: false
 #| warning: false
@@ -318,7 +316,6 @@ artifacts_df |>
 	flextable::set_table_properties(artifacts_df, layout = "autofit", width=0.5, align = "center") |>
   flextable::set_caption("Geometry Validation Summary: Artifacts <0.4 ha")
 ```
-
 
 ### Calculate Hectares
 

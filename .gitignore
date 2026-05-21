@@ -2,3 +2,11 @@
 .Rhistory
 .RData
 .Ruserdata
+
+# macOS
+.DS_Store
+
+# Quarto rendered output (exceeds GitHub's 100 MB file limit)
+/area-checks.html
+/area-checks-flextable.html
+/.quarto/_freeze/*/execute-results/html.json
